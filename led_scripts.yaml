@@ -1,0 +1,64 @@
+script:
+  - id: set_fan_leds
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: return id(fan_power_status);
+          then:
+            # Power ON: enable the button LED
+            - switch.turn_on: fan_button_led
+
+            # Turn on the correct speed LED based on fan_speed (1/2/3)
+            - if:
+                condition:
+                  lambda: 'return id(fan_speed) == 1;'
+                then:
+                  - switch.turn_on: fan_low_led
+                else:
+                  - switch.turn_off: fan_low_led
+
+            - if:
+                condition:
+                  lambda: 'return id(fan_speed) == 2;'
+                then:
+                  - switch.turn_on: fan_medium_led
+                else:
+                  - switch.turn_off: fan_medium_led
+            - if:
+                condition:
+                  lambda: 'return id(fan_speed) == 3;'
+                then:
+                  - switch.turn_on: fan_high_led
+                else:
+                  - switch.turn_off: fan_high_led
+
+            # Sleep mode indicator
+            - if:
+                condition:
+                  lambda: 'return id(sleep_mode_status);'
+                then:
+                  - switch.turn_on: fan_sleep_led
+                else:
+                  - switch.turn_off: fan_sleep_led
+
+          else:
+            # Power OFF: everything off
+            - switch.turn_off: fan_button_led
+            - switch.turn_off: fan_low_led
+            - switch.turn_off: fan_medium_led
+            - switch.turn_off: fan_high_led
+            - switch.turn_off: fan_sleep_led
+
+  - id: set_ionizer_leds
+    mode: restart
+    then:
+      if:
+        condition:
+          lambda: 'return id(ionizer_status);'
+        then:
+          - switch.turn_on: ionizer_button_led
+          - switch.turn_on: ionizer_status_led
+        else:
+          - switch.turn_off: ionizer_button_led
+          - switch.turn_off: ionizer_status_led

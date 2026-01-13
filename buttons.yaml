@@ -1,0 +1,5 @@
+#button:
+#  - platform: template
+#    name: "Buzzer: Beep"
+#    on_press:
+#      - script.execute: sfx_click

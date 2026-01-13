@@ -1,0 +1,15 @@
+script:
+  - id: sfx_click
+    mode: restart
+    then:
+      - rtttl.play: "click:d=16,o=6,b=150:c7,e7"
+
+  - id: sfx_shut_down
+    mode: restart
+    then:
+      - rtttl.play: "startup:d=8,o=7,b=240:a,d,4f."
+
+  - id: sfx_start_up
+    mode: restart
+    then:
+      - rtttl.play: "startup:d=8,o=7,b=240:f,d,4a."

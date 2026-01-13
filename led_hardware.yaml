@@ -1,0 +1,174 @@
+#LED Controller on ESP32
+i2c:
+  sda: GPIO21
+  scl: GPIO22
+  scan: true
+
+# LED Controller
+mcp23017:
+  - id: mcp1
+    address: 0x20
+
+# #############################
+# LEDS
+# #############################
+switch:
+  - platform: gpio
+    name: "Ionizer Status LED"
+    id: ionizer_status_led
+    pin:
+      mcp23xxx: mcp1
+      number: 0
+      mode: OUTPUT
+    inverted: true
+    internal: true
+
+  - platform: gpio
+    name: "Ionizer Button LED"
+    id: ionizer_button_led
+    pin:
+      mcp23xxx: mcp1
+      number: 1
+      mode: OUTPUT
+    inverted: true
+    internal: true
+
+  - platform: gpio
+    name: "Child Lock Button LED"
+    id: child_lock_button_led
+    pin:
+      mcp23xxx: mcp1
+      number: 2
+      mode: OUTPUT
+    inverted: true
+    internal: true
+
+  - platform: gpio
+    name: "Child Lock Status LED"
+    id: child_lock_status_led
+    pin:
+      mcp23xxx: mcp1
+      number: 3
+      mode: OUTPUT
+    inverted: true
+    internal: true
+
+  - platform: gpio
+    name: "Timer 1H LED"
+    id: timer_1h_led
+    pin:
+      mcp23xxx: mcp1
+      number: 4
+      mode: OUTPUT
+    inverted: true
+    internal: true
+
+  - platform: gpio
+    name: "Timer Button LED"
+    id: timer_button_led
+    pin:
+      mcp23xxx: mcp1
+      number: 5
+      mode: OUTPUT
+    inverted: true
+    internal: true
+
+  - platform: gpio
+    name: "Timer 4H LED"
+    id: timer_4h_led
+    pin:
+      mcp23xxx: mcp1
+      number: 6
+      mode: OUTPUT
+    inverted: true
+    internal: true
+
+  - platform: gpio
+    name: "Timer 8H LED"
+    id: timer_8h_led
+    pin:
+      mcp23xxx: mcp1
+      number: 7
+      mode: OUTPUT
+    inverted: true
+    internal: true
+
+  - platform: gpio
+    name: "Fan 1/Low LED"
+    id: fan_low_led
+    pin:
+      mcp23xxx: mcp1
+      number: 8
+      mode: OUTPUT
+    inverted: true
+    internal: true
+
+  - platform: gpio
+    name: "Fan 3/High LED"
+    id: fan_high_led
+    pin:
+      mcp23xxx: mcp1
+      number: 9
+      mode: OUTPUT
+    inverted: true
+    internal: true
+
+  - platform: gpio
+    name: "Fan Button LED"
+    id: fan_button_led
+    pin:
+      mcp23xxx: mcp1
+      number: 10
+      mode: OUTPUT
+    inverted: true
+    internal: true
+
+  - platform: gpio
+    name: "Fan 2/Medium LED"
+    id: fan_medium_led
+    pin:
+      mcp23xxx: mcp1
+      number: 11
+      mode: OUTPUT
+    inverted: true
+    internal: true
+
+  - platform: gpio
+    name: "Fan Sleep LED"
+    id: fan_sleep_led
+    pin:
+      mcp23xxx: mcp1
+      number: 12
+      mode: OUTPUT
+    inverted: true
+    internal: true
+
+  - platform: gpio
+    name: "Filter LED"
+    id: filter_led
+    pin:
+      mcp23xxx: mcp1
+      number: 13
+      mode: OUTPUT
+    inverted: true
+    internal: true
+
+  - platform: gpio
+    name: "Power LED"
+    id: power_led
+    pin:
+      mcp23xxx: mcp1
+      number: 14
+      mode: OUTPUT
+    inverted: true
+    internal: true
+
+  - platform: gpio
+    name: "Timer 2H LED"
+    id: timer_2h_led
+    pin:
+      mcp23xxx: mcp1
+      number: 15
+      mode: OUTPUT
+    inverted: true
+    internal: true

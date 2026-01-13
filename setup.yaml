@@ -1,0 +1,45 @@
+esphome:
+  name: ma40
+  on_boot:
+    priority: 600
+    # ensure the fan and ionizer are off on boot
+    then:
+      - script.execute: turn_off_fan
+      - switch.turn_off: ionizer
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+
+# Enable touch sensing
+esp32_touch:
+  setup_mode: false
+
+web_server:
+  port: 80
+
+wifi:
+  ssid: "79Eayrestown"
+  password: "88888888E"
+
+  # Enable a fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Ma40 Fallback Hotspot"
+    password: "IAuXqdgD6h8g"
+
+# Enable Home Assistant API
+api:
+  reboot_timeout: 0s
+  encryption:
+    key: "jCJnRvcgybabe8EQmtSrceXYa7o3DNoU1ovLM7JuPuk="
+
+
+ota:
+  - platform: esphome
+    password: ""
+
+captive_portal:

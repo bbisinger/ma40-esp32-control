@@ -1,0 +1,23 @@
+fan:
+  - platform: template
+    name: "MA40 Fan"
+    id: ma40_fan
+    speed_count: 3
+
+    # on turn on, set the fan power status to true
+    on_turn_on:
+      - lambda: ESP_LOGI("ma40", "fan turn on");
+      - lambda: id(fan_power_status) = true;
+      - script.execute: apply_fan_settings
+
+    # on turn off, set the power status to off, and turn off the ionizer
+    on_turn_off:
+      - lambda: ESP_LOGI("ma40", "fan turn off");
+      - lambda: id(fan_power_status) = false;
+      - script.execute: apply_fan_settings
+
+    # on speed set, apply the current fan settings
+    on_speed_set:
+      - lambda: ESP_LOGI("ma40", "in on speed set %d", x);
+      - lambda: id(fan_speed) = x;
+      - script.execute: apply_fan_settings

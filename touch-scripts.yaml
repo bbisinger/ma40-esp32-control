@@ -1,0 +1,53 @@
+script:
+  - id: on_power_button_press
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: return !id(power_status);
+          then:
+            - script.execute: sfx_start_up
+            - script.execute: power_on_ma40
+          else:
+            - script.execute: sfx_shut_down
+            - script.execute: power_off_ma40
+
+  - id: on_speed_button_press
+    mode: restart
+    then:
+      - if:
+          # if the main power is on
+          condition:
+            lambda: return id(power_status);
+          # play the click sound
+          # cycle to the next speed if the fan is condition:
+          # turn on the fan with the set speed
+          then:
+            - script.execute: sfx_click
+            - if:
+                condition:
+                  lambda: return id(fan_power_status);
+                then:
+                  - script.execute: cycle_fan_speed_settings
+            - script.execute:
+                id: run_fan_at_speed
+                spd: !lambda "return id(fan_speed);"
+
+            #- script.execute: set_fan_leds
+
+  - id: on_ionizer_button_press
+    mode: restart
+    then:
+      - lambda: ESP_LOGI("ma40", "in on_ionizer_button_press");
+      - if:
+            condition:
+              lambda: return id(power_status);;
+            then:
+              - script.execute: sfx_click
+              - if:
+                  condition:
+                    lambda: return id(ionizer_status);
+                  then:
+                    - script.execute: turn_ionizer_off
+                  else:
+                    - script.execute: turn_ionizer_on

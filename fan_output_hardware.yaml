@@ -1,0 +1,33 @@
+switch:
+  - platform: gpio
+    id: fan_low
+    name: "Fan 1/Low SIGNAL"
+    pin: 33
+    interlock: [fan_medium, fan_high]
+    internal: true
+
+  - platform: gpio
+    id: fan_medium
+    name: "Fan 2/Medium SIGNAL"
+    pin: 25
+    interlock: [fan_low, fan_high]
+    internal: true
+
+  - platform: gpio
+    id: fan_high
+    name: "Fan 3/High SIGNAL"
+    pin: 26
+    interlock: [fan_low, fan_medium]
+    internal: true
+
+
+  - platform: gpio
+    id: ionizer
+    name: "Ionizer SIGNAL"
+    pin: 27
+    on_turn_on:
+      - lambda: id(ionizer_status) = true;
+      - script.execute: set_ionizer_leds
+    on_turn_off:
+      - lambda: id(ionizer_status) = false;
+      - script.execute: set_ionizer_leds

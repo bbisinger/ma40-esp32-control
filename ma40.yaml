@@ -1,0 +1,61 @@
+packages:
+  setup: !include setup.yaml
+  globals: !include globals.yaml
+  buttons: !include buttons.yaml
+  fans: !include fans.yaml
+
+  #hardware
+  fan_output_hardware: !include fan_output_hardware.yaml
+  speaker_hardware: !include speaker_hardware.yaml
+  led_hardware: !include led_hardware.yaml
+  touch_hardware: !include touch_hardware.yaml
+
+  #scripts
+  led_scripts: !include led_scripts.yaml
+  fan_scripts: !include fan_scripts.yaml
+  speaker_scripts: !include speaker_scripts.yaml
+  touch-scripts: !include touch-scripts.yaml
+
+script:
+  - id: power_on_ma40
+    mode: restart
+    # turn on power led, update power status, and turn on the fan
+    then:
+      - lambda: ESP_LOGI("ma40", "power_on_ma40");
+
+      - switch.turn_on: power_led
+      - lambda: id(power_status) = true;
+      - script.execute: turn_on_fan
+
+  - id: power_off_ma40
+    mode: restart
+    # turn off power led, update power status, and turn off the fan
+    then:
+      - lambda: ESP_LOGI("ma40", "power_off_ma40");
+
+      - switch.turn_off: power_led
+      - lambda: id(power_status) = false;
+      - script.execute: turn_off_fan
+
+
+#sensors just for output/debugging
+text_sensor:
+  - platform: template
+    name: "Debug:"
+    id: debug_globals
+    update_interval: 1000ms
+    lambda: |-
+      char buf[512];
+      snprintf(
+        buf,
+        sizeof(buf),
+        "power_status=%d fan_power_status=%d fan_speed=%d sleep_mode_status=%d lock_status=%d ionizer_status=%d timer_mode=%d",
+        id(power_status),
+        id(fan_power_status),
+        id(fan_speed),
+        id(sleep_mode_status),
+        id(lock_status),
+        id(ionizer_status),
+        id(timer_mode)
+      );
+      return {buf};

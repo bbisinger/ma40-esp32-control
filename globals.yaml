@@ -1,0 +1,38 @@
+globals:
+  - id: power_status
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+  - id: fan_power_status
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+  - id: fan_speed
+    type: int
+    restore_value: yes
+    initial_value: '1'   # default to Low if nothing stored yet
+
+  - id: sleep_mode_status
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+  - id: lock_status
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+  - id: ionizer_status
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+  - id: timer_mode
+    type: int
+    restore_value: false
+    initial_value: '0'
+
+#timer time remaining
+#filter time

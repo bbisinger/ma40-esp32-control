@@ -1,0 +1,47 @@
+# touch buttons
+binary_sensor:
+  - platform: esp32_touch
+    name: "Child Lock (P15)"
+    pin: GPIO15
+    threshold: 935
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 100ms
+
+  - platform: esp32_touch
+    name: "Timer (P4)"
+    pin: GPIO4
+    threshold: 1055
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 100ms
+
+  - platform: esp32_touch
+    name: "Power (P13)"
+    pin: GPIO13
+    threshold: 915
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 100ms
+    on_press:
+      - script.execute: on_power_button_press
+
+  - platform: esp32_touch
+    name: "Fan Speed (P14)"
+    pin: GPIO14
+    threshold: 1105
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 100ms
+    on_press:
+      - script.execute: on_speed_button_press
+
+  - platform: esp32_touch
+    name: "Ionizer (P32)"
+    pin: GPIO32
+    threshold: 1145
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 100ms
+    on_press:
+      - script.execute: on_ionizer_button_press

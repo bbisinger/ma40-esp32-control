@@ -1,0 +1,9 @@
+output:
+  - platform: ledc
+    pin: GPIO18
+    id: buzzer_out
+
+rtttl:
+  output: buzzer_out
+  id: buzzer_rtttl
+  gain: 15%
