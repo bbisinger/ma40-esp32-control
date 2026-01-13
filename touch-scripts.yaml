@@ -3,51 +3,182 @@ script:
     mode: restart
     then:
       - if:
+          # check that power is enabled
           condition:
-            lambda: return !id(power_status);
+            lambda: return id(power_status);
           then:
+            - if:
+                # check if the child lock is on
+                condition:
+                  lambda: return id(child_lock_status);
+                then:
+                  - script.execute: signal_locked
+                else:
+                  - script.execute: sfx_shut_down
+                  - script.execute: power_off_ma40
+          else:
             - script.execute: sfx_start_up
             - script.execute: power_on_ma40
-          else:
-            - script.execute: sfx_shut_down
-            - script.execute: power_off_ma40
+
+
+  - id: on_speed_button_click
+    mode: restart
+    then:
+      # only run the click event if the ionizer button isn't currently pressed
+      - if:
+          condition:
+            lambda: 'return !id(ionizer_button_pressed);'
+          then:
+            # if the main power is on
+            - if:
+                condition:
+                  lambda: return id(power_status);
+                # play the click sound
+                # cycle to the next speed if the fan is condition:
+                # turn on the fan with the set speed
+                then:
+                  # if the child lock is enabled
+                  - if:
+                      condition:
+                        lambda: return id(child_lock_status);
+                      then:
+                        # indicate lock status
+                        - script.execute: signal_locked
+                      else:
+                        - script.execute: sfx_click
+                        # if the fan is currently on
+                        - if:
+                            condition:
+                              lambda: return id(fan_power_status);
+                            then:
+                              # go to the next fan speed
+                              - script.execute: cycle_fan_speed_settings
+
+                        # run the fan at the set speed
+                        - script.execute:
+                            id: run_fan_at_speed
+                            spd: !lambda "return id(fan_speed);"
+
 
   - id: on_speed_button_press
     mode: restart
     then:
       - if:
-          # if the main power is on
+          # check if the child lock is on
           condition:
-            lambda: return id(power_status);
-          # play the click sound
-          # cycle to the next speed if the fan is condition:
-          # turn on the fan with the set speed
+            lambda: return id(child_lock_status);
           then:
-            - script.execute: sfx_click
+            - script.execute: signal_locked
+          else:
+            - lambda: 'id(fan_button_pressed) = true;'
             - if:
                 condition:
-                  lambda: return id(fan_power_status);
+                  lambda: 'return id(fan_button_pressed) && id(ionizer_button_pressed);'
                 then:
-                  - script.execute: cycle_fan_speed_settings
-            - script.execute:
-                id: run_fan_at_speed
-                spd: !lambda "return id(fan_speed);"
+                  - script.execute: filter_reset_hold
 
-            #- script.execute: set_fan_leds
+
+  - id: on_speed_button_release
+    mode: restart
+    then:
+      - lambda: 'id(fan_button_pressed) = false;'
+      - script.execute: filter_reset_cancel
+
+
+  - id: on_ionizer_button_click
+    mode: restart
+    then:
+      # only run the click event if the fan button isn't currently pressed
+      - if:
+          condition:
+            lambda: 'return !id(fan_button_pressed);'
+          then:
+            - if:
+                # check that power is enabled
+                condition:
+                  lambda: return id(power_status);;
+                then:
+                  - if:
+                      # check if the child lock is on
+                      condition:
+                        lambda: return id(child_lock_status);
+                      then:
+                        - script.execute: signal_locked
+                      else:
+                        - script.execute: sfx_click
+                        - if:
+                            condition:
+                              lambda: return id(ionizer_status);
+                            then:
+                              - script.execute: turn_off_ionizer
+                            else:
+                              - script.execute: turn_on_ionizer
+
 
   - id: on_ionizer_button_press
     mode: restart
     then:
-      - lambda: ESP_LOGI("ma40", "in on_ionizer_button_press");
       - if:
-            condition:
-              lambda: return id(power_status);;
-            then:
-              - script.execute: sfx_click
-              - if:
-                  condition:
-                    lambda: return id(ionizer_status);
-                  then:
-                    - script.execute: turn_ionizer_off
-                  else:
-                    - script.execute: turn_ionizer_on
+          # check if the child lock is on
+          condition:
+            lambda: return id(child_lock_status);
+          then:
+            - script.execute: signal_locked
+          else:
+            - lambda: 'id(ionizer_button_pressed) = true;'
+            - if:
+                condition:
+                  lambda: 'return id(fan_button_pressed) && id(ionizer_button_pressed);'
+                then:
+                  - script.execute: filter_reset_hold
+
+
+  - id: on_ionizer_button_release
+    mode: restart
+    then:
+      - lambda: 'id(ionizer_button_pressed) = false;'
+      - script.execute: filter_reset_cancel
+
+
+  - id: on_timer_button_press
+    mode: restart
+    then:
+      - if:
+          # check that power is enabled
+          condition:
+            lambda: return id(power_status);
+          then:
+            - if:
+                # check if the child lock is on
+                condition:
+                  lambda: return id(child_lock_status);
+                then:
+                  - script.execute: signal_locked
+                else:
+                  - script.execute: sfx_click
+                  - script.execute: cycle_timer_settings
+                  - script.execute: apply_timer_settings
+
+
+  - id: on_child_lock_button_press
+    mode: restart
+    then:
+      - lambda: ESP_LOGI("ma40", "on_child_lock_button_press");
+      - if:
+          condition:
+            # check that power is enabled
+            lambda: return id(power_status);
+          then:
+            - script.execute: child_lock_hold_start
+
+
+  - id: on_child_lock_button_release
+    mode: restart
+    then:
+      - lambda: ESP_LOGI("ma40", "on_child_lock_button_release");
+      - if:
+          condition:
+            # check that power is enabled
+            lambda: return id(power_status);
+          then:
+            - script.execute: child_lock_hold_cancel

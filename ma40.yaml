@@ -11,32 +11,34 @@ packages:
   touch_hardware: !include touch_hardware.yaml
 
   #scripts
-  led_scripts: !include led_scripts.yaml
+  child_lock_scripts: !include child_lock_scripts.yaml
   fan_scripts: !include fan_scripts.yaml
+  filter_scripts: !include filter_scripts.yaml
+  led_scripts: !include led_scripts.yaml
   speaker_scripts: !include speaker_scripts.yaml
+  timer_scripts: !include timer_scripts.yaml
   touch-scripts: !include touch-scripts.yaml
 
 script:
+  # update power status, turn on leds, and turn on the fan
   - id: power_on_ma40
     mode: restart
-    # turn on power led, update power status, and turn on the fan
     then:
-      - lambda: ESP_LOGI("ma40", "power_on_ma40");
-
-      - switch.turn_on: power_led
       - lambda: id(power_status) = true;
+      - script.execute: unlock_ma40
+      - script.execute: set_button_leds
       - script.execute: turn_on_fan
 
+  # update power status, turn off leds, and turn off the fan, ionizer, and timer
   - id: power_off_ma40
     mode: restart
-    # turn off power led, update power status, and turn off the fan
     then:
-      - lambda: ESP_LOGI("ma40", "power_off_ma40");
-
-      - switch.turn_off: power_led
       - lambda: id(power_status) = false;
+      - script.execute: unlock_ma40
       - script.execute: turn_off_fan
-
+      - script.execute: turn_off_ionizer
+      - script.execute: turn_off_timer
+      - script.execute: set_button_leds
 
 #sensors just for output/debugging
 text_sensor:
@@ -49,13 +51,15 @@ text_sensor:
       snprintf(
         buf,
         sizeof(buf),
-        "power_status=%d fan_power_status=%d fan_speed=%d sleep_mode_status=%d lock_status=%d ionizer_status=%d timer_mode=%d",
+        "power=%d fan_power=%d fan=%d sleep=%d lock=%d ionizer=%d timer=%d filter=%d/%d",
         id(power_status),
         id(fan_power_status),
         id(fan_speed),
         id(sleep_mode_status),
-        id(lock_status),
+        id(child_lock_status),
         id(ionizer_status),
-        id(timer_mode)
+        id(timer_mode),
+        id(filter_runtime),
+        id(filter_limit)
       );
       return {buf};

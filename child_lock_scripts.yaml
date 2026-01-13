@@ -1,0 +1,78 @@
+script:
+  # determines if the user is attempting to lock or unlock, and call the appropriate script
+  - id: child_lock_hold_start
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: 'return id(child_lock_status);'
+          then:
+            - script.execute: child_lock_arm_unlock
+          else:
+            - script.execute: child_lock_arm_lock
+
+
+  # waits a set amount of time and applies the lock
+  - id: child_lock_arm_lock
+    mode: restart
+    then:
+      - delay: 3s
+      - script.execute: lock_ma40
+      - script.execute: sfx_click  # optional
+
+
+  # waits a set amount of time and applies the unlock
+  - id: child_lock_arm_unlock
+    mode: restart
+    then:
+      - delay: 10s
+      - script.execute: unlock_ma40
+      - script.execute: sfx_reverse_click  # optional
+
+
+  # stops the lock or unlock from occurring
+  - id: child_lock_hold_cancel
+    mode: restart
+    then:
+      - script.stop: child_lock_arm_lock
+      - script.stop: child_lock_arm_unlock
+
+
+  # enable the child lock
+  - id: lock_ma40
+    mode: restart
+    then:
+      - lambda: id(child_lock_status) = true;
+      - script.execute: set_child_lock_leds
+
+
+  # disable the child lock
+  - id: unlock_ma40
+    mode: restart
+    then:
+      - lambda: id(child_lock_status) = false;
+      - script.execute: set_child_lock_leds
+
+  # signal a locked status for the child lock
+  - id: signal_locked
+    mode: restart
+    then:
+      - script.execute: sfx_error
+      # blink the lock LED, ending in the LED state that it started with
+      - switch.toggle: child_lock_status_led
+      - delay: 100ms
+      - switch.toggle: child_lock_status_led
+      - delay: 100ms
+      - switch.toggle: child_lock_status_led
+      - delay: 100ms
+      - switch.toggle: child_lock_status_led
+      - delay: 100ms
+      - switch.toggle: child_lock_status_led
+      - delay: 100ms
+      - switch.toggle: child_lock_status_led
+      - delay: 100ms
+      - switch.toggle: child_lock_status_led
+      - delay: 100ms
+      - switch.toggle: child_lock_status_led
+      # ensure that the child lock led is on
+      - switch.turn_on: child_lock_status_led

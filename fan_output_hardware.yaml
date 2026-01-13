@@ -1,3 +1,5 @@
+# outputs from the ESP32 to the MA40 mainboard
+
 switch:
   - platform: gpio
     id: fan_low
@@ -19,7 +21,6 @@ switch:
     pin: 26
     interlock: [fan_low, fan_medium]
     internal: true
-
 
   - platform: gpio
     id: ionizer

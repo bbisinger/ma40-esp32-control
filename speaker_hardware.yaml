@@ -1,4 +1,5 @@
 output:
+  # piezo speaker
   - platform: ledc
     pin: GPIO18
     id: buzzer_out

@@ -1,4 +1,27 @@
 script:
+  # enable/disable the "button" LEDs
+  - id: set_button_leds
+    mode: restart
+    then:
+      if:
+        condition:
+          lambda: 'return id(power_status);'
+        then:
+          - switch.turn_on: child_lock_button_led
+          - switch.turn_on: timer_button_led
+          - switch.turn_on: power_led
+          - switch.turn_on: fan_button_led
+          - switch.turn_on: ionizer_button_led
+
+        else:
+          - switch.turn_off: child_lock_button_led
+          - switch.turn_off: timer_button_led
+          - switch.turn_off: power_led
+          - switch.turn_off: fan_button_led
+          - switch.turn_off: ionizer_button_led
+
+
+  # enable/disable the appropriate fan LEDs based on the fan power status, the fan speed, and sleep mode
   - id: set_fan_leds
     mode: restart
     then:
@@ -6,9 +29,6 @@ script:
           condition:
             lambda: return id(fan_power_status);
           then:
-            # Power ON: enable the button LED
-            - switch.turn_on: fan_button_led
-
             # Turn on the correct speed LED based on fan_speed (1/2/3)
             - if:
                 condition:
@@ -44,12 +64,13 @@ script:
 
           else:
             # Power OFF: everything off
-            - switch.turn_off: fan_button_led
             - switch.turn_off: fan_low_led
             - switch.turn_off: fan_medium_led
             - switch.turn_off: fan_high_led
             - switch.turn_off: fan_sleep_led
 
+
+  # enable/disable the ionizer LED based on the ionizer status
   - id: set_ionizer_leds
     mode: restart
     then:
@@ -57,8 +78,107 @@ script:
         condition:
           lambda: 'return id(ionizer_status);'
         then:
-          - switch.turn_on: ionizer_button_led
           - switch.turn_on: ionizer_status_led
         else:
-          - switch.turn_off: ionizer_button_led
           - switch.turn_off: ionizer_status_led
+
+
+  # enable/disable the appropriate timer LEDs based on the timer mode
+  - id: set_timer_leds
+    mode: restart
+    then:
+      if:
+        condition:
+          lambda: 'return id(timer_mode) > 0;'
+        then:
+          - if:
+              condition:
+                lambda: 'return id(timer_mode) == 1;'
+              then:
+                switch.turn_on: timer_1h_led
+              else:
+                switch.turn_off: timer_1h_led
+          - if:
+              condition:
+                lambda: 'return id(timer_mode) == 2;'
+              then:
+                switch.turn_on: timer_2h_led
+              else:
+                switch.turn_off: timer_2h_led
+          - if:
+              condition:
+                lambda: 'return id(timer_mode) == 4;'
+              then:
+                switch.turn_on: timer_4h_led
+              else:
+                switch.turn_off: timer_4h_led
+          - if:
+              condition:
+                lambda: 'return id(timer_mode) == 8;'
+              then:
+                switch.turn_on: timer_8h_led
+              else:
+                switch.turn_off: timer_8h_led
+
+        else:
+          - switch.turn_off: timer_1h_led
+          - switch.turn_off: timer_2h_led
+          - switch.turn_off: timer_4h_led
+          - switch.turn_off: timer_8h_led
+
+
+  # set the child lock LED based on the child lock status
+  - id: set_child_lock_leds
+    mode: restart
+    then:
+      if:
+        condition:
+          lambda: 'return id(child_lock_status);'
+        then:
+          switch.turn_on: child_lock_status_led
+        else:
+          switch.turn_off: child_lock_status_led
+
+
+  # enable/blink/disable the filter LED based on the filter runtime
+  - id: set_filter_leds
+    mode: restart
+    then:
+      - while:
+          condition:
+            lambda: 'return true;'
+          then:
+            - delay: 500ms
+            - if:
+                condition:
+                  lambda: return !id(filter_reset_in_progress);
+                then:
+                  # if the filter is at least 90% used up
+                  - if:
+                      condition:
+                        lambda: return id(filter_runtime) >= id(filter_limit) * .9;
+                      then:
+                        # if the filter is completely used up
+                        - if:
+                            condition:
+                              lambda: return id(filter_runtime) >= id(filter_limit);
+                            # turn on the LED
+                            then:
+                              # if the LED is off, turn it on
+                              - if:
+                                  condition:
+                                    lambda: return !id(filter_led).state;
+                                  then:
+                                    switch.turn_on: filter_led
+                            # the filter isn't used up, so blink the LED
+                            else:
+                              switch.toggle: filter_led
+                      else:
+                        # if the LED is on, turn it off
+                        - if:
+                            condition:
+                              lambda: return id(filter_led).state;
+                            then:
+                              switch.turn_off: filter_led
+                else:
+                  lambda: ESP_LOGI("ma40", "doing nothing in main LED loop");

@@ -4,6 +4,11 @@ script:
     then:
       - rtttl.play: "click:d=16,o=6,b=150:c7,e7"
 
+  - id: sfx_reverse_click
+    mode: restart
+    then:
+      - rtttl.play: "click:d=16,o=6,b=150:e7,c7"
+
   - id: sfx_shut_down
     mode: restart
     then:
@@ -13,3 +18,8 @@ script:
     mode: restart
     then:
       - rtttl.play: "startup:d=8,o=7,b=240:f,d,4a."
+
+  - id: sfx_error
+    mode: restart
+    then:
+      - rtttl.play: "error:d=16,o=5,b=220:c4,p,c4,p,c4"

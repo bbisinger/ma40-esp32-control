@@ -7,6 +7,7 @@ script:
           id: run_fan_at_speed
           spd: !lambda "return id(fan_speed);"
 
+
     # turn off the fan
   - id: turn_off_fan
     mode: restart
@@ -60,6 +61,9 @@ script:
 
   
 
+
+
+
   # turn on the fan with a specific speed
   - id: run_fan_at_speed
     mode: restart
@@ -75,7 +79,6 @@ script:
           id: ma40_fan
           speed: !lambda "return spd;"
       - script.execute: apply_fan_settings
-
 
 
   # enable the proper fan switch, update leds
@@ -111,19 +114,26 @@ script:
                   - switch.turn_on: fan_high
           else:
             # if the power is off, turn the ionizer off
-            - script.execute: turn_ionizer_off
+            - script.execute: turn_off_ionizer
+
+      # run the filter tracker
+      - script.execute: filter_runtime_ticker
 
       # update the fan leds
       - script.execute: set_fan_leds
 
+
   # turn on the ionizer switch
-  - id: turn_ionizer_on
+  - id: turn_on_ionizer
     mode: restart
     then:
       - switch.turn_on: ionizer
+      - script.execute: set_ionizer_leds
+
 
   # turn off the ionizer switch
-  - id: turn_ionizer_off
+  - id: turn_off_ionizer
     mode: restart
     then:
       - switch.turn_off: ionizer
+      - script.execute: set_ionizer_leds

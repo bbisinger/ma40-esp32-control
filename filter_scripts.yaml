@@ -1,0 +1,65 @@
+script:
+  # while the fan is running, increment the filter runtime counter
+  - id: filter_runtime_ticker
+    mode: restart
+    then:
+      - while:
+          condition:
+            lambda: 'return id(power_status) && id(fan_power_status) && id(fan_speed) > 0;'
+          then:
+            - delay: 60s
+            - lambda: |-
+                id(filter_runtime) += 1;  // store minutes
+                ESP_LOGI("ma40", "Filter runtime: %d min", id(filter_runtime));
+
+
+  # reset the filter's runtime counter
+  - id: filter_reset_hold
+    mode: restart
+    then:
+      # update state to indicate a filter reset is in progress
+      - lambda: id(filter_reset_in_progress) = true;
+
+      # signal that a reset attempt is being made
+      - script.execute: signal_reset_in_progress
+
+      # wait 10 seconds
+      - delay: 10s
+
+      # if the fan and ionizer buttons are still pressed
+      - if:
+          condition:
+            lambda: 'return id(fan_button_pressed) && id(ionizer_button_pressed);'
+          then:
+            # clear the filter runtime
+            - lambda: |-
+                id(filter_runtime) = 0;
+                ESP_LOGI("ma40", "Filter runtime reset!");
+
+            # provide an audio indication the reset is complete
+            - script.execute: sfx_click
+            # stop the reset attempt signal
+            - script.stop: signal_reset_in_progress
+            # update state to indicate filter reset is not in progress
+            - lambda: id(filter_reset_in_progress) = false;
+
+
+  # stop any in-progress filter reset attempts
+  - id: filter_reset_cancel
+    mode: restart
+    then:
+      - script.stop: filter_reset_hold
+      # update state to indicate filter reset is not in progress
+      - lambda: id(filter_reset_in_progress) = false;
+
+
+  # quickly blink the filter LED to give visual feedback that a reset is in progress
+  - id: signal_reset_in_progress
+    mode: restart
+    then:
+      - while:
+          condition:
+            lambda: 'return id(fan_button_pressed) && id(ionizer_button_pressed);'
+          then:
+            - delay: 100ms
+            - switch.toggle: filter_led

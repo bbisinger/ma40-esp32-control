@@ -1,0 +1,80 @@
+script:
+  # update the stored timer setting to the next value in the cucle (1hr -> 2hr -> 4hr -> 8hr -> off)
+  - id: cycle_timer_settings
+    mode: restart
+    then:
+      - lambda: |-
+          int t = id(timer_mode);
+          
+          if (t == 0) t = 1;
+          else if (t == 1) t = 2;
+          else if (t == 2) t = 4;
+          else if (t == 4) t = 8;
+          else if (t == 8) t = 0;
+          else t = 0;
+
+          id(timer_mode) = t;
+
+
+
+
+  # turn on the timer LEDs, run the timer with the stored timer setting
+  - id: apply_timer_settings
+    mode: restart
+    then:
+      - script.execute: set_timer_leds
+      - if:
+          condition:
+            lambda: 'return id(timer_mode) > 0;'
+          then:
+            - script.execute: run_timer
+
+
+  # turn the unit off after a set period of time, based on the timer setting
+  - id: run_timer
+    mode: restart
+    then:
+      - lambda: |-
+          ESP_LOGI("ma40", "Timer started: %d hours", id(timer_mode));
+
+      - if:
+          condition:
+            lambda: 'return id(timer_mode) == 1;'
+          then:
+            - delay: 1h
+
+      - if:
+          condition:
+            lambda: 'return id(timer_mode) == 2;'
+          then:
+            - delay: 2h
+
+      - if:
+          condition:
+            lambda: 'return id(timer_mode) == 4;'
+          then:
+            - delay: 4h
+
+      - if:
+          condition:
+            lambda: 'return id(timer_mode) == 8;'
+          then:
+            - delay: 8h
+
+      # Timer expired — final safety check
+      - if:
+          condition:
+            lambda: 'return id(timer_mode) > 0;'
+          then:
+            - lambda: |-
+                ESP_LOGI("ma40", "Timer expired, turning fan off");
+            - script.execute: turn_off_timer
+            - script.execute: power_off_ma40
+
+
+  # set the timer mode to 0, update timer LEDs
+  - id: turn_off_timer
+    mode: restart
+    then:
+      - lambda: id(timer_mode) = 0;
+      - script.execute: set_timer_leds

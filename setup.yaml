@@ -3,9 +3,11 @@ esphome:
   on_boot:
     priority: 600
     # ensure the fan and ionizer are off on boot
+    # start the filter checking process
     then:
       - script.execute: turn_off_fan
       - switch.turn_off: ionizer
+      - script.execute: set_filter_leds
 
 esp32:
   board: esp32dev
@@ -23,13 +25,13 @@ web_server:
   port: 80
 
 wifi:
-  ssid: "79Eayrestown"
-  password: "88888888E"
+  ssid: "YOUR_SSID"
+  password: "YOUR_WIFI_PASSWORD"
 
   # Enable a fallback hotspot (captive portal) in case wifi connection fails
   ap:
     ssid: "Ma40 Fallback Hotspot"
-    password: "IAuXqdgD6h8g"
+    password: "IAuXqdgD1h1g"
 
 # Enable Home Assistant API
 api:

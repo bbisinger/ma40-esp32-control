@@ -7,6 +7,11 @@ binary_sensor:
     filters:
       - delayed_on: 30ms
       - delayed_off: 100ms
+    on_press:
+      - script.execute: on_child_lock_button_press
+    on_release:
+      - script.execute: on_child_lock_button_release
+
 
   - platform: esp32_touch
     name: "Timer (P4)"
@@ -15,6 +20,9 @@ binary_sensor:
     filters:
       - delayed_on: 30ms
       - delayed_off: 100ms
+    on_press:
+      - script.execute: on_timer_button_press
+
 
   - platform: esp32_touch
     name: "Power (P13)"
@@ -26,6 +34,7 @@ binary_sensor:
     on_press:
       - script.execute: on_power_button_press
 
+
   - platform: esp32_touch
     name: "Fan Speed (P14)"
     pin: GPIO14
@@ -33,8 +42,17 @@ binary_sensor:
     filters:
       - delayed_on: 30ms
       - delayed_off: 100ms
+    # on press - if ionizer button is also pressed, trigger filter reset
     on_press:
       - script.execute: on_speed_button_press
+    on_release:
+      - script.execute: on_speed_button_release
+    on_click:
+      min_length: 30ms
+      max_length: 700ms
+      then:
+        - script.execute: on_speed_button_click
+
 
   - platform: esp32_touch
     name: "Ionizer (P32)"
@@ -45,3 +63,10 @@ binary_sensor:
       - delayed_off: 100ms
     on_press:
       - script.execute: on_ionizer_button_press
+    on_release:
+      - script.execute: on_ionizer_button_release
+    on_click:
+      min_length: 30ms
+      max_length: 700ms
+      then:
+        - script.execute: on_ionizer_button_click
